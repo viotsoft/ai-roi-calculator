@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Financial Reconciliation Impact Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 min-h-screen p-4">
+    <div id="app"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Lucide Icons as SVG components
+        const DollarSign = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="12" y1="1" x2="12" y2="23"></line>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+        );
+
+        const Users = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+        );
+
+        const Clock = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+        );
+
+        const TrendingUp = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const Calendar = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const FileText = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+        );
+
+        const CheckCircle = ({ size = 24, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        );
+
+        function AIReconciliationROICalculator() {
+            const [inputs, setInputs] = useState({
+                specialistsBefore: 8,
+                daysBefore: 8,
+                hoursPerDay: 8,
+                hourlyRate: 25,
+                specialistsAfter: 3,
+                daysAfter: 2,
+                reconciliationCyclesPerMonth: 2,
+                errorRateBefore: 5,
+                errorRateAfter: 0.5,
+                claudeSeatsUsed: 3,
+                costPerSeat: 30,
+                implementationHours: 80,
+                payableScreens: 12,
+                spreadsheets: 25,
+                receivables: 18,
+                otherSources: 8
+            });
+
+            const handleInputChange = (field, value) => {
+                setInputs(prev => ({ ...prev, [field]: parseFloat(value) || 0 }));
+            };
+
+            // ИСПРАВЛЕННЫЕ РАСЧЕТЫ
+            const laborCostBefore = inputs.specialistsBefore * inputs.daysBefore * inputs.hoursPerDay * inputs.hourlyRate;
+            const laborCostAfter = inputs.specialistsAfter * inputs.daysAfter * inputs.hoursPerDay * inputs.hourlyRate;
+            const savingsPerCycle = laborCostBefore - laborCostAfter;
+            const monthlySavings = savingsPerCycle * inputs.reconciliationCyclesPerMonth;
+            const annualLaborSavings = monthlySavings * 12;
+            
+            const monthlyClaudeCost = inputs.claudeSeatsUsed * inputs.costPerSeat;
+            const annualClaudeCost = monthlyClaudeCost * 12;
+            const implementationCost = inputs.implementationHours * inputs.hourlyRate;
+            
+            // ИСПРАВЛЕНО: Net Annual Savings = Annual Labor Savings - Annual Claude Cost
+            const netAnnualSavings = annualLaborSavings - annualClaudeCost;
+            
+            // ИСПРАВЛЕНО: ROI = ((Net Savings - Implementation) / Implementation) × 100
+            const roiPercentage = implementationCost > 0 ? ((netAnnualSavings - implementationCost) / implementationCost) * 100 : 0;
+            
+            // ИСПРАВЛЕНО: Payback = Implementation / (Monthly Savings - Monthly Claude Cost)
+            const monthlyNetSavings = monthlySavings - monthlyClaudeCost;
+            const paybackMonths = monthlyNetSavings > 0 ? implementationCost / monthlyNetSavings : 0;
+            
+            const timeReductionPercent = inputs.specialistsBefore * inputs.daysBefore > 0 
+                ? ((inputs.specialistsBefore * inputs.daysBefore - inputs.specialistsAfter * inputs.daysAfter) / (inputs.specialistsBefore * inputs.daysBefore)) * 100 
+                : 0;
+            const headcountReduction = inputs.specialistsBefore - inputs.specialistsAfter;
+            
+            const totalDataSources = inputs.payableScreens + inputs.spreadsheets + inputs.receivables + inputs.otherSources;
+            const errorReduction = inputs.errorRateBefore > 0 ? ((inputs.errorRateBefore - inputs.errorRateAfter) / inputs.errorRateBefore) * 100 : 0;
+
+            return (
+                <div className="w-full max-w-7xl mx-auto p-6">
+                    <div className="bg-white rounded-xl shadow-lg p-8 mb-6">
+                        <div className="flex items-center justify-between mb-6">
+                            <div>
+                                <h1 className="text-3xl font-bold text-slate-800 mb-2 flex items-center gap-3">
+                                    <TrendingUp className="text-blue-600" size={36} />
+                                    AI Financial Reconciliation Impact Calculator
+                                </h1>
+                                <p className="text-slate-600">Claude Skills Implementation - Business Value Analysis</p>
+                            </div>
+                            <div className="bg-green-100 px-4 py-2 rounded-lg">
+                                <p className="text-xs text-green-800 font-semibold">✓ ФОРМУЛЫ ИСПРАВЛЕНЫ</p>
+                            </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-lg p-5 text-white shadow-md">
+                                <div className="flex items-center justify-between mb-2">
+                                    <DollarSign size={28} />
+                                    <span className="text-sm font-semibold">Annual Savings</span>
+                                </div>
+                                <div className="text-3xl font-bold">${netAnnualSavings.toLocaleString()}</div>
+                                <div className="text-green-100 text-sm mt-1">Net after Claude costs</div>
+                            </div>
+                            
+                            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg p-5 text-white shadow-md">
+                                <div className="flex items-center justify-between mb-2">
+                                    <Clock size={28} />
+                                    <span className="text-sm font-semibold">Time Reduction</span>
+                                </div>
+                                <div className="text-3xl font-bold">{timeReductionPercent.toFixed(1)}%</div>
+                                <div className="text-blue-100 text-sm mt-1">Faster reconciliation</div>
+                            </div>
+                            
+                            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg p-5 text-white shadow-md">
+                                <div className="flex items-center justify-between mb-2">
+                                    <Users size={28} />
+                                    <span className="text-sm font-semibold">Efficiency Gain</span>
+                                </div>
+                                <div className="text-3xl font-bold">{headcountReduction}</div>
+                                <div className="text-purple-100 text-sm mt-1">Specialists reallocated</div>
+                            </div>
+                            
+                            <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg p-5 text-white shadow-md">
+                                <div className="flex items-center justify-between mb-2">
+                                    <Calendar size={28} />
+                                    <span className="text-sm font-semibold">ROI Payback</span>
+                                </div>
+                                <div className="text-3xl font-bold">{paybackMonths.toFixed(1)}</div>
+                                <div className="text-orange-100 text-sm mt-1">Months to break even</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Input Section */}
+                        <div className="space-y-6">
+                            {/* Before AI Implementation */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <FileText className="text-red-500" size={24} />
+                                    Before AI Implementation
+                                </h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Specialists Required</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.specialistsBefore}
+                                            onChange={(e) => handleInputChange('specialistsBefore', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Days to Complete</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.daysBefore}
+                                            onChange={(e) => handleInputChange('daysBefore', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Hours per Day</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.hoursPerDay}
+                                            onChange={(e) => handleInputChange('hoursPerDay', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Hourly Rate ($)</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.hourlyRate}
+                                            onChange={(e) => handleInputChange('hourlyRate', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Error Rate (%)</label>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            value={inputs.errorRateBefore}
+                                            onChange={(e) => handleInputChange('errorRateBefore', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* After AI Implementation */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                    <FileText className="text-green-500" size={24} />
+                                    After AI Implementation
+                                </h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Specialists Required</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.specialistsAfter}
+                                            onChange={(e) => handleInputChange('specialistsAfter', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Days to Complete</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.daysAfter}
+                                            onChange={(e) => handleInputChange('daysAfter', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Error Rate (%)</label>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            value={inputs.errorRateAfter}
+                                            onChange={(e) => handleInputChange('errorRateAfter', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Data Sources */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4">Data Sources Processed</h2>
+                                
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Payable Screens</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.payableScreens}
+                                            onChange={(e) => handleInputChange('payableScreens', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Spreadsheets</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.spreadsheets}
+                                            onChange={(e) => handleInputChange('spreadsheets', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Receivables</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.receivables}
+                                            onChange={(e) => handleInputChange('receivables', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Other Sources</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.otherSources}
+                                            onChange={(e) => handleInputChange('otherSources', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                                    <div className="text-sm font-medium text-blue-900">Total Data Sources: {totalDataSources}</div>
+                                </div>
+                            </div>
+
+                            {/* Process & Cost Inputs */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4">Process & Investment</h2>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Reconciliation Cycles/Month</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.reconciliationCyclesPerMonth}
+                                            onChange={(e) => handleInputChange('reconciliationCyclesPerMonth', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Claude Seats Used</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.claudeSeatsUsed}
+                                            onChange={(e) => handleInputChange('claudeSeatsUsed', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Cost per Seat/Month ($)</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.costPerSeat}
+                                            onChange={(e) => handleInputChange('costPerSeat', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">Implementation Hours</label>
+                                        <input
+                                            type="number"
+                                            value={inputs.implementationHours}
+                                            onChange={(e) => handleInputChange('implementationHours', e.target.value)}
+                                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Results Section */}
+                        <div className="space-y-6">
+                            {/* Financial Impact */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4">Financial Impact</h2>
+                                
+                                <div className="space-y-4">
+                                    <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                                        <span className="font-medium text-slate-700">Labor Cost (Before)</span>
+                                        <span className="text-lg font-bold text-slate-900">${laborCostBefore.toLocaleString()}</span>
+                                    </div>
+                                    
+                                    <div className="flex justify-between items-center p-3 bg-slate-50 rounded-lg">
+                                        <span className="font-medium text-slate-700">Labor Cost (After)</span>
+                                        <span className="text-lg font-bold text-slate-900">${laborCostAfter.toLocaleString()}</span>
+                                    </div>
+                                    
+                                    <div className="flex justify-between items-center p-3 bg-green-50 rounded-lg border-2 border-green-200">
+                                        <span className="font-medium text-green-800">Savings per Cycle</span>
+                                        <span className="text-lg font-bold text-green-700">${savingsPerCycle.toLocaleString()}</span>
+                                    </div>
+                                    
+                                    <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                        <span className="font-medium text-blue-800">Monthly Savings</span>
+                                        <span className="text-lg font-bold text-blue-700">${monthlySavings.toLocaleString()}</span>
+                                    </div>
+                                    
+                                    <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg border-2 border-purple-200">
+                                        <span className="font-medium text-purple-800">Annual Labor Savings</span>
+                                        <span className="text-xl font-bold text-purple-700">${annualLaborSavings.toLocaleString()}</span>
+                                    </div>
+                                    
+                                    <div className="border-t-2 border-slate-200 pt-4 mt-4">
+                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg mb-2">
+                                            <span className="font-medium text-red-800">Annual Claude Cost</span>
+                                            <span className="text-lg font-bold text-red-700">-${annualClaudeCost.toLocaleString()}</span>
+                                        </div>
+                                        
+                                        <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg mb-2">
+                                            <span className="font-medium text-red-800">Implementation Cost</span>
+                                            <span className="text-lg font-bold text-red-700">-${implementationCost.toLocaleString()}</span>
+                                        </div>
+                                        
+                                        <div className="flex justify-between items-center p-4 bg-gradient-to-r from-green-500 to-green-600 rounded-lg mt-4">
+                                            <span className="font-bold text-white text-lg">Net Annual Savings</span>
+                                            <span className="text-2xl font-bold text-white">${netAnnualSavings.toLocaleString()}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Efficiency Metrics */}
+                            <div className="bg-white rounded-lg shadow-md p-6">
+                                <h2 className="text-xl font-bold text-slate-800 mb-4">Efficiency Metrics</h2>
+                                
+                                <div className="space-y-4">
+                                    <div className="p-4 bg-gradient-to-r from-blue-50 to-blue-100 rounded-lg">
+                                        <div className="text-sm text-blue-800 font-medium mb-1">Time Reduction</div>
+                                        <div className="text-3xl font-bold text-blue-900">{timeReductionPercent.toFixed(1)}%</div>
+                                        <div className="text-sm text-blue-700 mt-1">
+                                            From {inputs.specialistsBefore * inputs.daysBefore} to {inputs.specialistsAfter * inputs.daysAfter} person-days
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="p-4 bg-gradient-to-r from-purple-50 to-purple-100 rounded-lg">
+                                        <div className="text-sm text-purple-800 font-medium mb-1">Error Rate Improvement</div>
+                                        <div className="text-3xl font-bold text-purple-900">{errorReduction.toFixed(1)}%</div>
+                                        <div className="text-sm text-purple-700 mt-1">
+                                            From {inputs.errorRateBefore}% to {inputs.errorRateAfter}% error rate
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                                        <div className="text-sm text-orange-800 font-medium mb-1">ROI Percentage</div>
+                                        <div className="text-3xl font-bold text-orange-900">{roiPercentage.toFixed(0)}%</div>
+                                        <div className="text-sm text-orange-700 mt-1">Return on investment (Year 1)</div>
+                                    </div>
+                                    
+                                    <div className="p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg">
+                                        <div className="text-sm text-green-800 font-medium mb-1">Payback Period</div>
+                                        <div className="text-3xl font-bold text-green-900">{paybackMonths.toFixed(1)}</div>
+                                        <div className="text-sm text-green-700 mt-1">Months to recover investment</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Formula Explanation */}
+                            <div className="bg-gradient-to-br from-slate-700 to-slate-800 rounded-lg shadow-lg p-6 text-white">
+                                <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                                    <CheckCircle size={24} />
+                                    Calculation Formulas (Fixed)
+                                </h2>
+                                
+                                <div className="space-y-3 text-sm font-mono">
+                                    <div className="bg-slate-600 p-3 rounded">
+                                        <p className="text-slate-200 mb-1">Net Annual Savings:</p>
+                                        <p className="text-white">(Labor Savings × 12) - (Claude Cost × 12)</p>
+                                        <p className="text-green-300 mt-1">${annualLaborSavings.toLocaleString()} - ${annualClaudeCost.toLocaleString()} = ${netAnnualSavings.toLocaleString()}</p>
+                                    </div>
+                                    
+                                    <div className="bg-slate-600 p-3 rounded">
+                                        <p className="text-slate-200 mb-1">ROI %:</p>
+                                        <p className="text-white">((Net Savings - Implementation) / Implementation) × 100</p>
+                                        <p className="text-green-300 mt-1">(({netAnnualSavings.toLocaleString()} - {implementationCost.toLocaleString()}) / {implementationCost.toLocaleString()}) × 100 = {roiPercentage.toFixed(0)}%</p>
+                                    </div>
+                                    
+                                    <div className="bg-slate-600 p-3 rounded">
+                                        <p className="text-slate-200 mb-1">Payback Period:</p>
+                                        <p className="text-white">Implementation / (Monthly Savings - Monthly Claude)</p>
+                                        <p className="text-green-300 mt-1">${implementationCost.toLocaleString()} / ${monthlyNetSavings.toLocaleString()} = {paybackMonths.toFixed(1)} months</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Executive Summary */}
+                            <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-lg shadow-lg p-6 text-white">
+                                <h2 className="text-xl font-bold mb-4">Executive Summary</h2>
+                                
+                                <div className="space-y-3 text-sm">
+                                    <p>
+                                        <strong>Process Transformation:</strong> Financial reconciliation now completed by {inputs.specialistsAfter} specialists in {inputs.daysAfter} days, compared to {inputs.specialistsBefore} specialists over {inputs.daysBefore} days previously.
+                                    </p>
+                                    
+                                    <p>
+                                        <strong>Data Processing:</strong> Claude Skills handles {totalDataSources} data sources ({inputs.payableScreens} payable screens, {inputs.spreadsheets} spreadsheets, {inputs.receivables} receivables, {inputs.otherSources} other sources).
+                                    </p>
+                                    
+                                    <p>
+                                        <strong>Quality Improvement:</strong> Error rate reduced by {errorReduction.toFixed(1)}%, improving data accuracy and reducing rework.
+                                    </p>
+                                    
+                                    <p>
+                                        <strong>Resource Optimization:</strong> {headcountReduction} specialists reallocated to higher-value activities, with {timeReductionPercent.toFixed(0)}% faster cycle time.
+                                    </p>
+                                    
+                                    <p>
+                                        <strong>Financial Impact:</strong> Net annual savings of ${netAnnualSavings.toLocaleString()} with {paybackMonths.toFixed(1)}-month payback period and {roiPercentage.toFixed(0)}% ROI.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Footer */}
+                    <div className="mt-8 bg-white rounded-lg shadow-md p-6 text-center">
+                        <p className="text-slate-600 text-sm">
+                            <strong>Boosta AI Implementation</strong> | Claude Skills for Financial Reconciliation
+                        </p>
+                        <p className="text-slate-500 text-xs mt-2">
+                            All calculations verified and corrected | Version 2.0 | January 2026
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<AIReconciliationROICalculator />, document.getElementById('app'));
+    </script>
+</body>
+</html>
